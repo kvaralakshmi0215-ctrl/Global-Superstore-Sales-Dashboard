@@ -1,0 +1,360 @@
+-- ===========================================================
+-- SQL BUSINESS ANALYTICS PROJECT
+-- Global Superstore Dataset
+-- ===========================================================
+
+-- =============================
+-- BASIC SQL QUERIES
+-- =============================
+
+-- 1. Display all records
+SELECT * FROM Orders;
+
+-- 2. Total number of orders
+SELECT COUNT(*) AS Total_Orders
+FROM Orders;
+
+-- 3. Total Sales
+SELECT ROUND(SUM(Sales),2) AS Total_Sales
+FROM Orders;
+
+-- 4. Total Profit
+SELECT ROUND(SUM(Profit),2) AS Total_Profit
+FROM Orders;
+
+-- 5. Average Sales
+SELECT ROUND(AVG(Sales),2) AS Average_Sales
+FROM Orders;
+
+-- 6. Average Profit
+SELECT ROUND(AVG(Profit),2) AS Average_Profit
+FROM Orders;
+
+-- 7. Highest Sales
+SELECT MAX(Sales) AS Highest_Sales
+FROM Orders;
+
+-- 8. Lowest Sales
+SELECT MIN(Sales) AS Lowest_Sales
+FROM Orders;
+
+-- 9. Total Customers
+SELECT COUNT(DISTINCT Customer_ID) AS Total_Customers
+FROM Orders;
+
+-- 10. Total Products
+SELECT COUNT(DISTINCT Product_ID) AS Total_Products
+FROM Orders;
+
+-- =============================
+-- GROUP BY QUERIES
+-- =============================
+
+-- 11. Sales by Category
+SELECT Category,
+SUM(Sales) AS Total_Sales
+FROM Orders
+GROUP BY Category;
+
+-- 12. Profit by Category
+SELECT Category,
+SUM(Profit) AS Total_Profit
+FROM Orders
+GROUP BY Category;
+
+-- 13. Sales by Region
+SELECT Region,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Region;
+
+-- 14. Profit by Region
+SELECT Region,
+SUM(Profit) AS Profit
+FROM Orders
+GROUP BY Region;
+
+-- 15. Sales by Segment
+SELECT Segment,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Segment;
+
+-- 16. Sales by Ship Mode
+SELECT Ship_Mode,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Ship_Mode;
+
+-- =============================
+-- TOP RECORDS
+-- =============================
+
+-- 17. Top 10 Customers
+SELECT Customer_Name,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Customer_Name
+ORDER BY Sales DESC
+LIMIT 10;
+
+-- 18. Top 10 Products
+SELECT Product_Name,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Product_Name
+ORDER BY Sales DESC
+LIMIT 10;
+
+-- 19. Top 10 Profitable Products
+SELECT Product_Name,
+SUM(Profit) AS Profit
+FROM Orders
+GROUP BY Product_Name
+ORDER BY Profit DESC
+LIMIT 10;
+
+-- 20. Top Cities by Sales
+SELECT City,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY City
+ORDER BY Sales DESC
+LIMIT 10;
+
+-- =============================
+-- DATE ANALYSIS
+-- =============================
+
+-- 21. Monthly Sales
+SELECT strftime('%Y-%m', Order_Date) AS Month,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Month
+ORDER BY Month;
+
+-- 22. Yearly Sales
+SELECT strftime('%Y', Order_Date) AS Year,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Year;
+
+-- 23. Monthly Profit
+SELECT strftime('%Y-%m', Order_Date) AS Month,
+SUM(Profit) AS Profit
+FROM Orders
+GROUP BY Month;
+
+-- =============================
+-- FILTER QUERIES
+-- =============================
+
+-- 24. Furniture Sales
+SELECT *
+FROM Orders
+WHERE Category='Furniture';
+
+-- 25. Technology Sales
+SELECT *
+FROM Orders
+WHERE Category='Technology';
+
+-- 26. Profit greater than 500
+SELECT *
+FROM Orders
+WHERE Profit>500;
+
+-- 27. Discount greater than 20%
+SELECT *
+FROM Orders
+WHERE Discount>0.20;
+
+-- =============================
+-- AGGREGATION
+-- =============================
+
+-- 28. Average Discount by Category
+SELECT Category,
+AVG(Discount) AS Avg_Discount
+FROM Orders
+GROUP BY Category;
+
+-- 29. Average Profit by Segment
+SELECT Segment,
+AVG(Profit) AS Avg_Profit
+FROM Orders
+GROUP BY Segment;
+
+-- 30. Average Sales by Region
+SELECT Region,
+AVG(Sales) AS Avg_Sales
+FROM Orders
+GROUP BY Region;
+
+-- =============================
+-- SUBQUERIES
+-- =============================
+
+-- 31. Orders above average sales
+SELECT *
+FROM Orders
+WHERE Sales>(
+SELECT AVG(Sales)
+FROM Orders);
+
+-- 32. Products with maximum sales
+SELECT *
+FROM Orders
+WHERE Sales=(
+SELECT MAX(Sales)
+FROM Orders);
+
+-- =============================
+-- WINDOW FUNCTIONS
+-- =============================
+
+-- 33. Customer Rank
+SELECT Customer_Name,
+SUM(Sales) AS Sales,
+RANK() OVER(
+ORDER BY SUM(Sales) DESC
+) AS Ranking
+FROM Orders
+GROUP BY Customer_Name;
+
+-- 34. Dense Rank
+SELECT Customer_Name,
+SUM(Sales) AS Sales,
+DENSE_RANK() OVER(
+ORDER BY SUM(Sales) DESC
+) AS Ranking
+FROM Orders
+GROUP BY Customer_Name;
+
+-- 35. Row Number
+SELECT Customer_Name,
+Sales,
+ROW_NUMBER() OVER(
+ORDER BY Sales DESC
+) AS Row_Num
+FROM Orders;
+
+-- =============================
+-- CTE
+-- =============================
+
+-- 36. Top Customers using CTE
+WITH CustomerSales AS
+(
+SELECT Customer_Name,
+SUM(Sales) AS TotalSales
+FROM Orders
+GROUP BY Customer_Name
+)
+
+SELECT *
+FROM CustomerSales
+ORDER BY TotalSales DESC
+LIMIT 10;
+
+-- =============================
+-- CASE STATEMENT
+-- =============================
+
+-- 37. Profit Status
+SELECT Order_ID,
+Profit,
+CASE
+WHEN Profit>500 THEN 'High Profit'
+WHEN Profit>100 THEN 'Medium Profit'
+ELSE 'Low Profit'
+END AS Profit_Status
+FROM Orders;
+
+-- =============================
+-- HAVING
+-- =============================
+
+-- 38. Categories with Sales > 100000
+SELECT Category,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Category
+HAVING SUM(Sales)>100000;
+
+-- 39. Customers with Sales > 5000
+SELECT Customer_Name,
+SUM(Sales) AS Sales
+FROM Orders
+GROUP BY Customer_Name
+HAVING SUM(Sales)>5000;
+
+-- =============================
+-- DISTINCT
+-- =============================
+
+-- 40. Unique Categories
+SELECT DISTINCT Category
+FROM Orders;
+
+-- 41. Unique Regions
+SELECT DISTINCT Region
+FROM Orders;
+
+-- 42. Unique Segments
+SELECT DISTINCT Segment
+FROM Orders;
+
+-- =============================
+-- ORDER BY
+-- =============================
+
+-- 43. Highest Profit Orders
+SELECT *
+FROM Orders
+ORDER BY Profit DESC;
+
+-- 44. Lowest Profit Orders
+SELECT *
+FROM Orders
+ORDER BY Profit ASC;
+
+-- =============================
+-- LIMIT
+-- =============================
+
+-- 45. Top 5 Sales
+SELECT *
+FROM Orders
+ORDER BY Sales DESC
+LIMIT 5;
+
+-- =============================
+-- BUSINESS KPIs
+-- =============================
+
+-- 46. Total Revenue
+SELECT SUM(Sales) AS Revenue
+FROM Orders;
+
+-- 47. Total Discount
+SELECT SUM(Discount) AS Total_Discount
+FROM Orders;
+
+-- 48. Profit Margin
+SELECT
+ROUND((SUM(Profit)/SUM(Sales))*100,2) AS Profit_Margin
+FROM Orders;
+
+-- 49. Average Order Value
+SELECT
+ROUND(AVG(Sales),2) AS Average_Order_Value
+FROM Orders;
+
+-- 50. Dashboard KPIs
+SELECT
+COUNT(DISTINCT Order_ID) AS Orders,
+COUNT(DISTINCT Customer_ID) AS Customers,
+ROUND(SUM(Sales),2) AS Sales,
+ROUND(SUM(Profit),2) AS Profit
+FROM Orders;
